@@ -1,9 +1,9 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
+apiVersion: v1 # Version de l'API Kubernetes pour les ConfigMaps.
+kind: ConfigMap # Stocke les parametres non sensibles en texte clair.
+metadata: # Identite Kubernetes de cette configuration.
   name: crud-config # Configuration non sensible partagee avec l'API.
-  namespace: crud-k8s
-data:
+  namespace: crud-k8s # Place cette configuration dans le namespace du projet.
+data: # Parametres non secrets accessibles aux conteneurs.
   DB_HOST: mysql # Nom DNS du Service MySQL dans le namespace.
   DB_PORT: "3306" # Port TCP standard de MySQL.
   DB_NAME: contacts # Base utilisee par l'API Go.

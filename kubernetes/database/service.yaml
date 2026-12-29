@@ -1,13 +1,13 @@
-apiVersion: v1
-kind: Service
-metadata:
+apiVersion: v1 # Version de l'API Kubernetes pour les Services.
+kind: Service # Fournit le DNS stable utilise par MySQL.
+metadata: # Identite Kubernetes du Service MySQL.
   name: mysql # Nom DNS utilise par l'API et le StatefulSet.
-  namespace: crud-k8s
-spec:
+  namespace: crud-k8s # Place le Service dans l'espace du projet.
+spec: # Parametres reseau du Service de base de donnees.
   clusterIP: None # Service headless necessaire au StatefulSet.
-  selector:
+  selector: # Associe le DNS stable au pod MySQL.
     app: mysql # Associe le DNS au pod MySQL.
-  ports:
-    - name: mysql
+  ports: # Declare le port MySQL accessible dans le namespace.
+    - name: mysql # Nom de port utilise par le StatefulSet MySQL.
       port: 3306 # Port MySQL accessible dans le namespace.
-      targetPort: mysql
+      targetPort: mysql # Transmet au port nomme du conteneur MySQL.

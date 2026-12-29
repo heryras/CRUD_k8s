@@ -1,57 +1,57 @@
-apiVersion: apps/v1
-kind: Deployment
-metadata:
+apiVersion: apps/v1 # Version de l'API Kubernetes pour les Deployments.
+kind: Deployment # Maintient le nombre de pods API demande.
+metadata: # Nom, namespace et etiquette du Deployment.
   name: crud-backend # Gere les replicas de l'API Go.
-  namespace: crud-k8s
-  labels:
-    app: crud-backend
-spec:
+  namespace: crud-k8s # Place le Deployment dans l'espace du projet.
+  labels: # Etiquettes appliquees au Deployment.
+    app: crud-backend # Etiquette descriptive du Deployment.
+spec: # Configuration des replicas et du modele de pod.
   replicas: 2 # Deux pods API derriere le Service Kubernetes.
-  selector:
-    matchLabels:
-      app: crud-backend
-  template:
-    metadata:
-      labels:
-        app: crud-backend
-    spec:
-      containers:
-        - name: backend
+  selector: # Definit quels pods ce Deployment gere.
+    matchLabels: # Doit correspondre aux labels du modele de pod.
+      app: crud-backend # Selectionne les pods portant cette etiquette.
+  template: # Modele utilise pour creer chaque pod backend.
+    metadata: # Metadonnees des pods generes.
+      labels: # Etiquettes ciblees par le Service backend.
+        app: crud-backend # Etiquette utilisee par le Service backend.
+    spec: # Specifie les conteneurs du pod.
+      containers: # Liste des conteneurs lances dans chaque pod.
+        - name: backend # Nom du conteneur dans chaque pod.
           image: crud-backend:latest # Image remplacee par le workflow CI/CD.
-          imagePullPolicy: IfNotPresent
-          ports:
-            - name: http
-              containerPort: 8080
-          envFrom:
-            - configMapRef:
+          imagePullPolicy: IfNotPresent # Reutilise l'image locale si elle est deja presente.
+          ports: # Port HTTP ouvert par l'API Go.
+            - name: http # Nom de port utilise par le Service et les sondes.
+              containerPort: 8080 # Port HTTP sur lequel l'API Go ecoute.
+          envFrom: # Injecte toutes les variables de la ConfigMap.
+            - configMapRef: # Reference la configuration non sensible.
                 name: crud-config # Host, port et nom de base MySQL.
-          env:
-            - name: DB_USER
-              valueFrom:
-                secretKeyRef:
-                  name: crud-db-secret
-                  key: DB_USER
-            - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: crud-db-secret
-                  key: DB_PASSWORD
-          resources:
-            requests:
-              cpu: 50m
-              memory: 48Mi
-            limits:
-              cpu: 300m
-              memory: 128Mi
-          readinessProbe:
-            httpGet:
+          env: # Variables individuelles venant du Secret.
+            - name: DB_USER # Nom d'utilisateur utilise par le pilote MySQL.
+              valueFrom: # Lit la valeur depuis un Secret Kubernetes.
+                secretKeyRef: # Identifie le Secret et la cle a lire.
+                  name: crud-db-secret # Secret source des variables d'acces.
+                  key: DB_USER # Cle contenant le nom de compte de l'API.
+            - name: DB_PASSWORD # Mot de passe utilise par l'API Go.
+              valueFrom: # Lit la valeur depuis un Secret Kubernetes.
+                secretKeyRef: # Identifie le Secret et la cle a lire.
+                  name: crud-db-secret # Secret source des variables d'acces.
+                  key: DB_PASSWORD # Cle contenant le mot de passe applicatif.
+          resources: # Garanties minimales et limites de consommation.
+            requests: # Ressources reservees pour le placement du pod.
+              cpu: 50m # CPU reserve pour planifier chaque conteneur.
+              memory: 48Mi # Memoire minimale reservee au conteneur.
+            limits: # Consommation maximale autorisee.
+              cpu: 300m # Plafond CPU du conteneur backend.
+              memory: 128Mi # Plafond memoire du conteneur backend.
+          readinessProbe: # Bloque le trafic tant que l'API n'est pas prete.
+            httpGet: # Verifie l'etat fonctionnel de l'API et de MySQL.
               path: /healthz # Verifie que l'API peut joindre MySQL.
-              port: http
-            initialDelaySeconds: 3
-            periodSeconds: 5
-          livenessProbe:
-            httpGet:
+              port: http # Utilise le port HTTP nomme du conteneur.
+            initialDelaySeconds: 3 # Attend avant le premier controle de disponibilite.
+            periodSeconds: 5 # Repete le controle de disponibilite.
+          livenessProbe: # Redemarre le conteneur si le processus Go est bloque.
+            httpGet: # Verifie que l'API repond toujours.
               path: /livez # Verifie que le processus Go repond.
-              port: http
-            initialDelaySeconds: 10
-            periodSeconds: 10
+              port: http # Utilise le port HTTP nomme du conteneur.
+            initialDelaySeconds: 10 # Laisse le temps au processus Go de demarrer.
+            periodSeconds: 10 # Repete le controle de vie toutes les dix secondes.

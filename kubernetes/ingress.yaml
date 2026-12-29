@@ -1,25 +1,25 @@
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
+apiVersion: networking.k8s.io/v1 # Version de l'API Kubernetes pour les Ingress.
+kind: Ingress # Definit les regles de routage HTTP entrant.
+metadata: # Identite Kubernetes de la regle de routage.
   name: crud-ingress # Point d'entree HTTP public du projet.
-  namespace: crud-k8s
-spec:
+  namespace: crud-k8s # Place les regles dans l'espace de l'application.
+spec: # Regles utilisees par le controleur Ingress.
   ingressClassName: nginx # Requiert le controleur NGINX Ingress de Minikube.
-  rules:
+  rules: # Hote et chemins HTTP geres par ce Ingress.
     - host: crud.local # Nom local associe a l'IP Minikube dans /etc/hosts.
-      http:
-        paths:
+      http: # Regles de routage HTTP pour cet hote.
+        paths: # Ordre et destinations des chemins.
           - path: /api # Les appels API vont au backend Go.
-            pathType: Prefix
-            backend:
-              service:
-                name: crud-backend
-                port:
-                  number: 8080
+            pathType: Prefix # Correspond a /api et a ses sous-chemins.
+            backend: # Destination Kubernetes pour le chemin /api.
+              service: # Service backend qui recoit les appels API.
+                name: crud-backend # Service Kubernetes cible pour l'API.
+                port: # Port du Service backend cible.
+                  number: 8080 # Port expose par le Service backend.
           - path: / # Les autres chemins servent l'application Angular.
-            pathType: Prefix
-            backend:
-              service:
-                name: crud-frontend
-                port:
-                  number: 80
+            pathType: Prefix # Correspond a la racine et aux chemins frontend.
+            backend: # Destination Kubernetes pour les autres chemins.
+              service: # Service frontend qui sert l'application web.
+                name: crud-frontend # Service Kubernetes cible pour Angular.
+                port: # Port du Service frontend cible.
+                  number: 80 # Port expose par le Service frontend.

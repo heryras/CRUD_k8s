@@ -1,19 +1,19 @@
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1 # Version de l'API Kustomize utilisee.
+kind: Kustomization # Declare l'ensemble de manifests a assembler.
 
 # Ressources regroupees dans le namespace de l'application.
-resources:
-  - namespace.yaml
-  - configmap.yaml
-  - secret.yaml
-  - frontend/deployment.yaml
-  - frontend/service.yaml
-  - backend/deployment.yaml
-  - backend/service.yaml
-  - database/pvc.yaml
-  - database/statefulset.yaml
-  - database/service.yaml
-  - ingress.yaml
+resources: # Liste des fichiers combines par kubectl apply -k.
+  - namespace.yaml # Cree l'espace isole avant les ressources applicatives.
+  - configmap.yaml # Fournit les parametres non sensibles de la base.
+  - secret.yaml # Fournit les identifiants necessaires a MySQL et a l'API.
+  - frontend/deployment.yaml # Deploie les pods Angular servis par NGINX.
+  - frontend/service.yaml # Expose le frontend a l'interieur du cluster.
+  - backend/deployment.yaml # Deploie les pods de l'API Go.
+  - backend/service.yaml # Expose l'API au frontend via l'Ingress.
+  - database/pvc.yaml # Reserve le volume persistant de MySQL.
+  - database/statefulset.yaml # Deploie MySQL avec identite et stockage stables.
+  - database/service.yaml # Donne un DNS stable au pod MySQL.
+  - ingress.yaml # Route le trafic HTTP vers le frontend ou l'API.
 
 # Le ConfigMap mysql-init est cree depuis database/init.sql par le workflow
 # avant kubectl apply -k, afin de garder une seule copie du schema SQL.

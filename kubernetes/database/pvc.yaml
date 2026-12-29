@@ -1,11 +1,11 @@
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
+apiVersion: v1 # Version de l'API Kubernetes pour les PVC.
+kind: PersistentVolumeClaim # Demande un volume persistant pour les donnees.
+metadata: # Identite Kubernetes de la demande de volume.
   name: mysql-data # Volume persistant associe au StatefulSet MySQL.
-  namespace: crud-k8s
-spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
+  namespace: crud-k8s # Place la demande de volume dans l'espace du projet.
+spec: # Capacite et mode d'acces demandes au stockage.
+  accessModes: # Definit comment les pods peuvent monter le volume.
+    - ReadWriteOnce # Autorise le montage en lecture/ecriture par un seul noeud.
+  resources: # Ressources de stockage demandees au cluster.
+    requests: # Taille minimale du volume persistant.
       storage: 5Gi # Capacite demandee au StorageClass du cluster.

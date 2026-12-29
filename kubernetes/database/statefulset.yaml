@@ -1,90 +1,90 @@
-apiVersion: apps/v1
-kind: StatefulSet
-metadata:
+apiVersion: apps/v1 # Version de l'API Kubernetes pour les StatefulSets.
+kind: StatefulSet # Gere MySQL avec une identite reseau et un stockage stables.
+metadata: # Nom, namespace et etiquette du StatefulSet.
   name: mysql # Base MySQL a identite et stockage persistants.
-  namespace: crud-k8s
-  labels:
-    app: mysql
-spec:
+  namespace: crud-k8s # Place la base dans l'espace de l'application.
+  labels: # Etiquettes descriptives du StatefulSet.
+    app: mysql # Etiquette commune au pod et au Service MySQL.
+spec: # Configuration du service stable, des replicas et du pod.
   serviceName: mysql # Service headless qui fournit le DNS stable du pod.
   replicas: 1 # Une seule instance MySQL partage son volume ReadWriteOnce.
-  selector:
-    matchLabels:
-      app: mysql
-  template:
-    metadata:
-      labels:
-        app: mysql
-    spec:
-      securityContext:
+  selector: # Definit les pods geres par le StatefulSet. # Definit les pods geres par le StatefulSet.
+    matchLabels: # Selectionne les pods MySQL par leur etiquette.
+      app: mysql # Selectionne le pod de base de donnees.
+  template: # Modele utilise pour creer le pod MySQL.
+    metadata: # Metadonnees du pod genere.
+      labels: # Etiquette ciblee par le Service MySQL.
+        app: mysql # Etiquette ciblee par le Service headless.
+    spec: # Parametres de securite et conteneurs du pod.
+      securityContext: # Configure les droits appliques au volume monte.
         fsGroup: 999 # Donne au processus MySQL l'acces au volume monte.
-      containers:
-        - name: mysql
+      containers: # Conteneur MySQL execute dans le pod.
+        - name: mysql # Nom du conteneur de base de donnees.
           image: mysql:8.4 # Image officielle MySQL.
-          imagePullPolicy: IfNotPresent
-          ports:
-            - name: mysql
-              containerPort: 3306
-          env:
-            - name: MYSQL_DATABASE
-              valueFrom:
-                configMapKeyRef:
-                  name: crud-config
-                  key: DB_NAME # Cree la base au premier demarrage du volume.
-            - name: MYSQL_USER
-              valueFrom:
-                secretKeyRef:
-                  name: crud-db-secret
-                  key: MYSQL_USER
-            - name: MYSQL_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: crud-db-secret
-                  key: MYSQL_PASSWORD
-            - name: MYSQL_ROOT_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: crud-db-secret
-                  key: MYSQL_ROOT_PASSWORD
-          volumeMounts:
-            - name: mysql-storage
+          imagePullPolicy: IfNotPresent # Utilise l'image locale si elle est disponible.
+          ports: # Port TCP expose par MySQL.
+            - name: mysql # Nom de port utilise par le Service.
+              containerPort: 3306 # Port TCP utilise par le serveur MySQL.
+          env: # Parametres initiaux du serveur MySQL.
+            - name: MYSQL_DATABASE # Base creee par l'image lors de l'initialisation.
+              valueFrom: # Lit le nom de la base dans une ConfigMap.
+                configMapKeyRef: # Selectionne la ConfigMap et sa cle.
+                  name: crud-config # ConfigMap contenant les parametres non sensibles.
+                  key: DB_NAME # Nom de la base a initialiser.
+            - name: MYSQL_USER # Compte applicatif cree par l'image MySQL.
+              valueFrom: # Lit le nom de compte depuis le Secret.
+                secretKeyRef: # Selectionne le Secret et sa cle.
+                  name: crud-db-secret # Secret contenant les identifiants.
+                  key: MYSQL_USER # Cle du nom de compte MySQL.
+            - name: MYSQL_PASSWORD # Mot de passe du compte applicatif MySQL.
+              valueFrom: # Lit le mot de passe depuis le Secret.
+                secretKeyRef: # Selectionne le Secret et sa cle.
+                  name: crud-db-secret # Secret contenant les identifiants.
+                  key: MYSQL_PASSWORD # Cle du mot de passe applicatif MySQL.
+            - name: MYSQL_ROOT_PASSWORD # Mot de passe du compte administrateur.
+              valueFrom: # Lit le mot de passe administrateur depuis le Secret.
+                secretKeyRef: # Selectionne le Secret et sa cle.
+                  name: crud-db-secret # Secret contenant les identifiants.
+                  key: MYSQL_ROOT_PASSWORD # Cle du mot de passe administrateur.
+          volumeMounts: # Monte le volume de donnees et les scripts d'initialisation.
+            - name: mysql-storage # Volume persistant des donnees MySQL.
               mountPath: /var/lib/mysql # Emplacement des donnees persistantes.
-            - name: init-sql
+            - name: init-sql # Volume contenant le script d'initialisation.
               mountPath: /docker-entrypoint-initdb.d # Scripts executes a l'initialisation.
-              readOnly: true
-          resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              cpu: 500m
-              memory: 1Gi
-          startupProbe:
-            exec:
-              command:
-                - sh
-                - -c
-                - mysqladmin ping -h 127.0.0.1 --silent
-            periodSeconds: 10
+              readOnly: true # Monte le schema en lecture seule dans le conteneur.
+          resources: # Garanties minimales et limites de consommation.
+            requests: # Ressources reservees pour planifier MySQL.
+              cpu: 100m # CPU reserve pour planifier le conteneur MySQL.
+              memory: 256Mi # Memoire minimale reservee au serveur MySQL.
+            limits: # Consommation maximale autorisee a MySQL.
+              cpu: 500m # Plafond CPU du conteneur MySQL.
+              memory: 1Gi # Plafond memoire du conteneur MySQL.
+          startupProbe: # Attend MySQL avant d'activer les autres sondes.
+            exec: # Lance une verification locale dans le conteneur.
+              command: # Commande utilisee pour controler le demarrage.
+                - sh # Lance la commande de verification dans un shell.
+                - -c # Demande au shell d'executer la commande suivante.
+                - mysqladmin ping -h 127.0.0.1 --silent # Attend que MySQL finisse son demarrage.
+            periodSeconds: 10 # Repete le controle de demarrage toutes les dix secondes.
             failureThreshold: 30 # Laisse MySQL initialiser avant le livenessProbe.
-          readinessProbe:
-            exec:
-              command:
-                - sh
-                - -c
-                - mysqladmin ping -h 127.0.0.1 -u"$MYSQL_USER" --password="$MYSQL_PASSWORD" --silent
-            periodSeconds: 5
-          livenessProbe:
-            exec:
-              command:
-                - sh
-                - -c
-                - mysqladmin ping -h 127.0.0.1 --silent
-            periodSeconds: 10
-      volumes:
-        - name: mysql-storage
-          persistentVolumeClaim:
+          readinessProbe: # Signale quand MySQL peut accepter des connexions.
+            exec: # Lance une verification locale dans le conteneur.
+              command: # Commande utilisee pour controler la disponibilite.
+                - sh # Lance le test de disponibilite dans un shell.
+                - -c # Demande au shell d'executer la commande suivante.
+                - mysqladmin ping -h 127.0.0.1 -u"$MYSQL_USER" --password="$MYSQL_PASSWORD" --silent # Verifie MySQL avec le compte applicatif.
+            periodSeconds: 5 # Repete le controle de disponibilite toutes les cinq secondes.
+          livenessProbe: # Detecte un serveur MySQL qui ne repond plus.
+            exec: # Lance une verification locale dans le conteneur.
+              command: # Commande utilisee pour controler le processus.
+                - sh # Lance le test de vie dans un shell.
+                - -c # Demande au shell d'executer la commande suivante.
+                - mysqladmin ping -h 127.0.0.1 --silent # Verifie que le serveur MySQL repond toujours.
+            periodSeconds: 10 # Repete le controle de vie toutes les dix secondes.
+      volumes: # Sources des volumes montes dans le conteneur.
+        - name: mysql-storage # Source persistante montee sur /var/lib/mysql.
+          persistentVolumeClaim: # Relie le stockage permanent reserve par le PVC.
             claimName: mysql-data # PVC conserve apres le redemarrage du pod.
-        - name: init-sql
-          configMap:
+        - name: init-sql # ConfigMap SQL montee dans le conteneur MySQL.
+          configMap: # Monte le ConfigMap genere depuis database/init.sql.
             name: mysql-init # Cree par le workflow a partir de database/init.sql.

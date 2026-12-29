@@ -1,93 +1,103 @@
-name: Build and deploy CRUD to Minikube
+name: Build and deploy CRUD to Minikube # Nom affiche dans l'onglet Actions.
 
-on:
-  push:
-    branches:
-      - main
-      - master
-  workflow_dispatch:
+on: # Evenements qui lancent le workflow.
+  push: # Declenche le workflow apres un push.
+    branches: # Limite les deploiements aux branches principales.
+      - main # Deploie les changements pousses sur main.
+      - master # Accepte aussi le nom de branche historique master.
+  workflow_dispatch: # Permet un lancement manuel depuis GitHub.
 
-permissions:
-  contents: read
+permissions: # Permissions minimales demandees au jeton du workflow.
+  contents: read # Autorise uniquement la lecture du depot.
 
-jobs:
-  build:
-    name: Build and publish images
-    runs-on: ubuntu-latest
-    outputs:
-      image_tag: ${{ steps.meta.outputs.image_tag }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+jobs: # Taches executees par GitHub Actions.
+  build: # Construit les images et les publie sur Docker Hub.
+    name: Build and publish images # Nom visible du job de construction.
+    runs-on: ubuntu-latest # Utilise un runner heberge par GitHub pour construire.
+    outputs: # Valeurs transmises au job deploy.
+      image_tag: ${{ steps.meta.outputs.image_tag }} # Tag base sur le commit courant.
+    steps: # Etapes du job build, executees dans l'ordre.
+      - name: Checkout repository # Recupere le code du depot.
+        uses: actions/checkout@v4 # Action officielle pour cloner le depot.
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Set up Docker Buildx # Active le constructeur multi-plateforme Docker.
+        uses: docker/setup-buildx-action@v3 # Configure Buildx sur le runner.
 
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Login to Docker Hub # Authentifie Docker avant de publier les images.
+        uses: docker/login-action@v3 # Action officielle de connexion Docker.
+        with: # Parametres transmis a l'action de connexion.
+          username: ${{ secrets.DOCKERHUB_USERNAME }} # Nom d'utilisateur stocke dans les secrets GitHub.
+          password: ${{ secrets.DOCKERHUB_TOKEN }} # Jeton Docker Hub stocke dans les secrets GitHub.
 
-      - name: Define image tag
-        id: meta
-        run: echo "image_tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - name: Define image tag # Calcule le tag immuable de cette version.
+        id: meta # Identifiant utilise pour lire la sortie ci-dessous.
+        run: echo "image_tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT" # Exporte le SHA du commit pour le job deploy.
 
-      - name: Build and push frontend
-        uses: docker/build-push-action@v6
-        with:
-          context: ./frontend
-          push: true
-          tags: |
+      - name: Build and push frontend # Construit puis publie l'image Angular/Nginx.
+        uses: docker/build-push-action@v6 # Action officielle de build et push.
+        with: # Parametres de construction de l'image frontend.
+          context: ./frontend # Repertoire contenant Dockerfile et sources Angular.
+          push: true # Publie l'image construite sur Docker Hub.
+          tags: | # Publie un tag de commit et le tag mobile latest.
             ${{ secrets.DOCKERHUB_USERNAME }}/crud-frontend:${{ steps.meta.outputs.image_tag }}
             ${{ secrets.DOCKERHUB_USERNAME }}/crud-frontend:latest
-          cache-from: type=gha,scope=frontend
-          cache-to: type=gha,mode=max,scope=frontend
+          cache-from: type=gha,scope=frontend # Reutilise le cache GitHub du frontend.
+          cache-to: type=gha,mode=max,scope=frontend # Enregistre le cache frontend pour les builds suivants.
 
-      - name: Build and push backend
-        uses: docker/build-push-action@v6
-        with:
-          context: ./backend
-          push: true
-          tags: |
+      - name: Build and push backend # Construit puis publie l'image de l'API Go.
+        uses: docker/build-push-action@v6 # Action officielle de build et push.
+        with: # Parametres de construction de l'image backend.
+          context: ./backend # Repertoire contenant le Dockerfile et le code Go.
+          push: true # Publie l'image construite sur Docker Hub.
+          tags: | # Publie un tag de commit et le tag mobile latest.
             ${{ secrets.DOCKERHUB_USERNAME }}/crud-backend:${{ steps.meta.outputs.image_tag }}
             ${{ secrets.DOCKERHUB_USERNAME }}/crud-backend:latest
-          cache-from: type=gha,scope=backend
-          cache-to: type=gha,mode=max,scope=backend
+          cache-from: type=gha,scope=backend # Reutilise le cache GitHub du backend.
+          cache-to: type=gha,mode=max,scope=backend # Enregistre le cache backend pour les builds suivants.
 
-  deploy:
-    name: Deploy to Minikube
-    needs: build
-    runs-on: self-hosted
-    steps:
-      - name: Checkout manifests
-        uses: actions/checkout@v4
+  deploy: # Deploie les images sur le cluster Minikube local.
+    name: Deploy to Minikube # Nom visible du job de deploiement.
+    needs: build # Attend la fin du build et recupere son tag d'image.
+    runs-on: self-hosted # Necessite le runner ayant acces a Minikube.
+    steps: # Etapes du job deploy, executees sur la machine du runner.
+      - name: Checkout manifests # Recupere les manifests et le SQL du depot.
+        uses: actions/checkout@v4 # Action officielle pour cloner le depot.
 
-      - name: Verify Kubernetes connection
-        run: |
+      - name: Verify Kubernetes connection # Verifie le contexte et la disponibilite du cluster.
+        run: | # Commandes de verification de la connexion au cluster.
+          # Affiche le contexte Kubernetes selectionne par le runner.
           kubectl config current-context
+          # Confirme que le cluster Minikube repond.
           kubectl get nodes
 
-      - name: Apply manifests and update images
-        env:
-          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-        run: |
+      - name: Apply manifests and update images # Cree les ressources puis lance les nouvelles images.
+        env: # Variables accessibles aux commandes de deploiement.
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }} # Tag du commit construit dans le job build.
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }} # Compte Docker Hub contenant les images.
+        run: | # Commandes qui appliquent les manifests et attendent le rollout.
+          # Cree le namespace avant les autres ressources.
           kubectl apply -f kubernetes/namespace.yaml
+          # Genere le ConfigMap mysql-init depuis le schema SQL du projet.
           kubectl create configmap mysql-init \
             --from-file=init.sql=database/init.sql \
             --namespace crud-k8s \
             --dry-run=client -o yaml | kubectl apply -f -
+          # Applique les manifests Kubernetes regroupes par Kustomize.
           kubectl apply -k kubernetes/
+          # Met a jour le frontend avec l'image du commit construit.
           kubectl set image deployment/crud-frontend \
             frontend="${DOCKERHUB_USERNAME}/crud-frontend:${IMAGE_TAG}" \
             --namespace crud-k8s
+          # Met a jour l'API Go avec l'image du commit construit.
           kubectl set image deployment/crud-backend \
             backend="${DOCKERHUB_USERNAME}/crud-backend:${IMAGE_TAG}" \
             --namespace crud-k8s
+          # Attend que les replicas frontend soient prets.
           kubectl rollout status deployment/crud-frontend --namespace crud-k8s --timeout=180s
+          # Attend que les replicas backend soient prets.
           kubectl rollout status deployment/crud-backend --namespace crud-k8s --timeout=180s
+          # Attend que MySQL soit disponible avant de terminer le deploiement.
           kubectl rollout status statefulset/mysql --namespace crud-k8s --timeout=300s
 
-      - name: Show deployment status
-        run: kubectl get pods,services,ingress,pvc --namespace crud-k8s
+      - name: Show deployment status # Affiche l'etat final des ressources du projet.
+        run: kubectl get pods,services,ingress,pvc --namespace crud-k8s # Liste pods, services, Ingress et volumes.

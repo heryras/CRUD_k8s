@@ -1,13 +1,13 @@
-apiVersion: v1
-kind: Service
-metadata:
+apiVersion: v1 # Version de l'API Kubernetes pour les Services.
+kind: Service # Fournit une adresse reseau stable a l'API Go.
+metadata: # Identite Kubernetes du Service backend.
   name: crud-backend # Adresse stable de l'API dans le cluster.
-  namespace: crud-k8s
-spec:
-  selector:
+  namespace: crud-k8s # Place le Service dans l'espace du projet.
+spec: # Definit les pods cibles et le port du Service.
+  selector: # Selectionne les pods backend via leur etiquette.
     app: crud-backend # Repartit le trafic entre les pods API disponibles.
-  ports:
-    - name: http
+  ports: # Declare le port HTTP accessible dans le cluster.
+    - name: http # Nom du port cible par la regle Ingress API.
       port: 8080 # Port HTTP utilise par l'Ingress.
-      targetPort: http
-  type: ClusterIP
+      targetPort: http # Transmet vers le port HTTP des conteneurs Go.
+  type: ClusterIP # Rend l'API accessible uniquement dans le cluster.

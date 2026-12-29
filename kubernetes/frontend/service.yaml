@@ -1,13 +1,13 @@
-apiVersion: v1
-kind: Service
-metadata:
+apiVersion: v1 # Version de l'API Kubernetes pour les Services.
+kind: Service # Fournit une adresse reseau stable au frontend.
+metadata: # Identite Kubernetes du Service frontend.
   name: crud-frontend # Nom stable utilise par l'Ingress.
-  namespace: crud-k8s
-spec:
-  selector:
+  namespace: crud-k8s # Place le Service dans l'espace du projet.
+spec: # Definit les pods cibles et le port du Service.
+  selector: # Selectionne les pods frontend via leur etiquette.
     app: crud-frontend # Cible les pods geres par le Deployment frontend.
-  ports:
-    - name: http
+  ports: # Declare le port HTTP accessible dans le cluster.
+    - name: http # Nom du port de Service cible par l'Ingress.
       port: 80 # Port interne du Service.
-      targetPort: http
-  type: ClusterIP
+      targetPort: http # Transmet vers le port HTTP declare par le conteneur.
+  type: ClusterIP # Rend le frontend accessible uniquement dans le cluster.

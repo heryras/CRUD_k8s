@@ -1,43 +1,43 @@
-apiVersion: apps/v1
-kind: Deployment
-metadata:
+apiVersion: apps/v1 # Version de l'API Kubernetes pour les Deployments.
+kind: Deployment # Maintient le nombre de pods frontend demande.
+metadata: # Nom, namespace et etiquette du Deployment.
   name: crud-frontend # Gere les replicas du frontend Angular/Nginx.
-  namespace: crud-k8s
-  labels:
-    app: crud-frontend
-spec:
+  namespace: crud-k8s # Place le Deployment dans l'espace du projet.
+  labels: # Etiquettes appliquees au Deployment.
+    app: crud-frontend # Etiquette descriptive du Deployment.
+spec: # Configuration de replicas et du modele de pod.
   replicas: 2 # Deux pods pour maintenir le frontend disponible.
-  selector:
-    matchLabels:
-      app: crud-frontend
-  template:
-    metadata:
-      labels:
-        app: crud-frontend
-    spec:
-      containers:
-        - name: frontend
+  selector: # Definit quels pods ce Deployment gere.
+    matchLabels: # Doit correspondre aux labels du modele de pod.
+      app: crud-frontend # Selectionne les pods portant cette etiquette.
+  template: # Modele utilise pour creer chaque pod frontend.
+    metadata: # Metadonnees des pods generes.
+      labels: # Etiquettes ciblees par le Service frontend.
+        app: crud-frontend # Etiquette utilisee par le Service frontend.
+    spec: # Specifie les conteneurs du pod.
+      containers: # Liste des conteneurs lances dans chaque pod.
+        - name: frontend # Nom du conteneur dans chaque pod.
           image: crud-frontend:latest # Image remplacee par le workflow CI/CD.
-          imagePullPolicy: IfNotPresent
-          ports:
-            - name: http
+          imagePullPolicy: IfNotPresent # Reutilise l'image locale si elle est deja presente.
+          ports: # Ports exposes par le conteneur.
+            - name: http # Nom de port utilise par le Service et les sondes.
               containerPort: 80 # NGINX sert les fichiers Angular sur HTTP.
-          resources:
-            requests:
-              cpu: 25m
-              memory: 32Mi
-            limits:
-              cpu: 200m
-              memory: 128Mi
-          readinessProbe:
-            httpGet:
+          resources: # Garanties minimales et limites de consommation.
+            requests: # Ressources reservees pour le placement du pod.
+              cpu: 25m # CPU reserve pour planifier chaque conteneur.
+              memory: 32Mi # Memoire minimale reservee au conteneur.
+            limits: # Consommation maximale autorisee.
+              cpu: 200m # Plafond CPU du conteneur frontend.
+              memory: 128Mi # Plafond memoire du conteneur frontend.
+          readinessProbe: # Controle si le pod peut recevoir du trafic.
+            httpGet: # Effectue un controle HTTP sur NGINX.
               path: / # Le pod recoit du trafic quand NGINX repond.
-              port: http
-            initialDelaySeconds: 3
-            periodSeconds: 5
-          livenessProbe:
-            httpGet:
+              port: http # Reutilise le port nomme ci-dessus.
+            initialDelaySeconds: 3 # Attend avant le premier controle de disponibilite.
+            periodSeconds: 5 # Repete le controle toutes les cinq secondes.
+          livenessProbe: # Controle si le conteneur doit etre redemarre.
+            httpGet: # Verifie que le serveur web repond.
               path: / # Kubernetes redemarre le conteneur s'il ne repond plus.
-              port: http
-            initialDelaySeconds: 10
-            periodSeconds: 10
+              port: http # Verifie le port HTTP du conteneur.
+            initialDelaySeconds: 10 # Laisse le temps au conteneur de demarrer.
+            periodSeconds: 10 # Repete le controle de vie toutes les dix secondes.
