@@ -1,12 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: crud-backend
+  name: crud-backend # Gere les replicas de l'API Go.
   namespace: crud-k8s
   labels:
     app: crud-backend
 spec:
-  replicas: 2
+  replicas: 2 # Deux pods API derriere le Service Kubernetes.
   selector:
     matchLabels:
       app: crud-backend
@@ -17,14 +17,14 @@ spec:
     spec:
       containers:
         - name: backend
-          image: crud-backend:latest
+          image: crud-backend:latest # Image remplacee par le workflow CI/CD.
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080
           envFrom:
             - configMapRef:
-                name: crud-config
+                name: crud-config # Host, port et nom de base MySQL.
           env:
             - name: DB_USER
               valueFrom:
@@ -45,13 +45,13 @@ spec:
               memory: 128Mi
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /healthz # Verifie que l'API peut joindre MySQL.
               port: http
             initialDelaySeconds: 3
             periodSeconds: 5
           livenessProbe:
             httpGet:
-              path: /livez
+              path: /livez # Verifie que le processus Go repond.
               port: http
             initialDelaySeconds: 10
             periodSeconds: 10

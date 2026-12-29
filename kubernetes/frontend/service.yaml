@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: crud-frontend
+  name: crud-frontend # Nom stable utilise par l'Ingress.
   namespace: crud-k8s
 spec:
   selector:
-    app: crud-frontend
+    app: crud-frontend # Cible les pods geres par le Deployment frontend.
   ports:
     - name: http
-      port: 80
+      port: 80 # Port interne du Service.
       targetPort: http
   type: ClusterIP

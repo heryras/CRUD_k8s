@@ -1,22 +1,22 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: crud-ingress
+  name: crud-ingress # Point d'entree HTTP public du projet.
   namespace: crud-k8s
 spec:
-  ingressClassName: nginx
+  ingressClassName: nginx # Requiert le controleur NGINX Ingress de Minikube.
   rules:
-    - host: crud.local
+    - host: crud.local # Nom local associe a l'IP Minikube dans /etc/hosts.
       http:
         paths:
-          - path: /api
+          - path: /api # Les appels API vont au backend Go.
             pathType: Prefix
             backend:
               service:
                 name: crud-backend
                 port:
                   number: 8080
-          - path: /
+          - path: / # Les autres chemins servent l'application Angular.
             pathType: Prefix
             backend:
               service:

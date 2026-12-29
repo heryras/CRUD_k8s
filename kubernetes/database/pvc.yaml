@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: mysql-data
+  name: mysql-data # Volume persistant associe au StatefulSet MySQL.
   namespace: crud-k8s
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 5Gi
+      storage: 5Gi # Capacite demandee au StorageClass du cluster.

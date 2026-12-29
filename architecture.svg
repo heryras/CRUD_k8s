@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title description">
+  <title id="title">Architecture du projet CRUD Angular, Go, MySQL et Kubernetes</title>
+  <desc id="description">Le dépôt GitHub et GitHub Actions construisent deux images Docker. Un runner auto-hébergé les déploie sur Minikube. L'Ingress route le navigateur vers Angular ou l'API Go, qui utilise MySQL avec un volume persistant.</desc>
+  <defs>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="1" stop-color="#eef2ff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eaf4ff"/>
+      <stop offset="1" stop-color="#d7eaff"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efffe9"/>
+      <stop offset="1" stop-color="#ddf8d5"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0d6"/>
+      <stop offset="1" stop-color="#ffe2b5"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#334155" flood-opacity=".14"/>
+    </filter>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#159447"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#f97316"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #172554; }
+      .title { font-size: 25px; font-weight: 750; }
+      .subtitle { font-size: 13px; fill: #64748b; }
+      .card-title { font-size: 17px; font-weight: 700; }
+      .label { font-size: 13px; font-weight: 650; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10px; fill: #475569; }
+      .arrow-label { font-size: 11px; font-weight: 700; fill: #166534; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+      .blue-label { font-size: 10px; font-weight: 700; fill: #1d4ed8; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+      .panel { stroke-width: 2; }
+      .flow { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1080" rx="22" fill="url(#page)"/>
+  <text x="800" y="31" text-anchor="middle" class="title">Architecture du projet CRUD — Angular · Go · MySQL · Kubernetes</text>
+  <text x="800" y="53" text-anchor="middle" class="subtitle">Du push GitHub à l’accès web · base de données persistante avec StatefulSet + PVC</text>
+
+  <!-- Developer -->
+  <g filter="url(#shadow)">
+    <rect x="650" y="68" width="300" height="58" rx="15" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+    <rect x="672" y="82" width="30" height="22" rx="3" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+    <path d="M667 108h40M681 105l-2 5m12-5 2 5" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="814" y="104" text-anchor="middle" class="card-title">Développeur</text>
+  </g>
+  <path d="M800 126 V139 H276 V151" class="flow" stroke="#159447" marker-end="url(#arrow-green)"/>
+  <text x="540" y="135" text-anchor="middle" class="arrow-label">push du code</text>
+
+  <!-- GitHub project -->
+  <g filter="url(#shadow)">
+    <rect x="55" y="151" width="450" height="260" rx="17" fill="url(#blue)" stroke="#3b82f6" class="panel"/>
+    <rect x="55" y="151" width="450" height="43" rx="17" fill="#bfdbfe"/>
+    <path d="M55 177v17h450v-17" fill="#bfdbfe"/>
+    <circle cx="82" cy="172" r="13" fill="#172554"/>
+    <text x="82" y="177" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">GH</text>
+    <text x="290" y="178" text-anchor="middle" class="card-title">Projet CRUD_k8s</text>
+    <rect x="78" y="207" width="404" height="55" rx="11" fill="#f8fbff" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="98" y="231" font-size="21" font-weight="700" fill="#2563eb">&lt;/&gt;</text>
+    <text x="286" y="230" text-anchor="middle" class="label">Code source</text>
+    <text x="286" y="247" text-anchor="middle" class="small">Angular · Go · database · kubernetes</text>
+    <rect x="78" y="274" width="404" height="48" rx="11" fill="#f8fbff" stroke="#60a5fa" stroke-width="1.5"/>
+    <circle cx="105" cy="298" r="13" fill="#172554"/>
+    <text x="105" y="302" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">GH</text>
+    <text x="294" y="294" text-anchor="middle" class="label">GitHub · heryras/CRUD_k8s</text>
+    <text x="294" y="310" text-anchor="middle" class="small">Dépôt unique (monorepo)</text>
+    <rect x="78" y="334" width="404" height="55" rx="11" fill="#f8fbff" stroke="#60a5fa" stroke-width="1.5"/>
+    <circle cx="102" cy="361" r="5" fill="#2563eb"/>
+    <circle cx="120" cy="351" r="4" fill="#2563eb"/>
+    <circle cx="120" cy="371" r="4" fill="#2563eb"/>
+    <circle cx="138" cy="351" r="4" fill="#2563eb"/>
+    <circle cx="138" cy="371" r="4" fill="#2563eb"/>
+    <path d="M107 359l9-7m-9 11 9 7m7-19h11m-11 20h11" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <text x="302" y="357" text-anchor="middle" class="label">GitHub Actions</text>
+    <text x="302" y="375" text-anchor="middle" class="small">build + push des images</text>
+  </g>
+
+  <!-- Docker Hub images -->
+  <g filter="url(#shadow)">
+    <rect x="545" y="151" width="390" height="260" rx="17" fill="#e0f2fe" stroke="#0ea5e9" class="panel"/>
+    <rect x="545" y="151" width="390" height="43" rx="17" fill="#bae6fd"/>
+    <path d="M545 177v17h390v-17" fill="#bae6fd"/>
+    <text x="740" y="179" text-anchor="middle" class="card-title">Docker Hub · images publiées</text>
+    <rect x="566" y="210" width="348" height="75" rx="11" fill="#f8fdff" stroke="#38bdf8" stroke-width="1.5"/>
+    <path d="M584 242h43v15h-43zM590 231h8v9h-8zm11 0h8v9h-8zm11 0h8v9h-8zm11 0h8v9h-8z" fill="#0ea5e9"/>
+    <path d="M581 261c7 5 38 5 49 0" fill="none" stroke="#0ea5e9" stroke-width="2"/>
+    <text x="765" y="241" text-anchor="middle" class="label">crud-frontend</text>
+    <text x="765" y="260" text-anchor="middle" class="small">Angular + NGINX · tag SHA / latest</text>
+    <rect x="566" y="302" width="348" height="75" rx="11" fill="#f8fdff" stroke="#38bdf8" stroke-width="1.5"/>
+    <path d="M584 334h43v15h-43zM590 323h8v9h-8zm11 0h8v9h-8zm11 0h8v9h-8zm11 0h8v9h-8z" fill="#0ea5e9"/>
+    <path d="M581 353c7 5 38 5 49 0" fill="none" stroke="#0ea5e9" stroke-width="2"/>
+    <text x="765" y="334" text-anchor="middle" class="label">crud-backend</text>
+    <text x="765" y="353" text-anchor="middle" class="small">API Go · tag SHA / latest</text>
+  </g>
+
+  <!-- Self-hosted runner -->
+  <g filter="url(#shadow)">
+    <rect x="975" y="151" width="570" height="260" rx="17" fill="url(#green)" stroke="#22a447" class="panel"/>
+    <rect x="975" y="151" width="570" height="43" rx="17" fill="#bbf7d0"/>
+    <path d="M975 177v17h570v-17" fill="#bbf7d0"/>
+    <text x="1260" y="179" text-anchor="middle" class="card-title">Déploiement continu</text>
+    <rect x="1000" y="215" width="520" height="64" rx="12" fill="#f7fff5" stroke="#86d99a" stroke-width="1.5"/>
+    <circle cx="1030" cy="247" r="15" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+    <path d="M1023 247h14m-7-7v14" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="1274" y="244" text-anchor="middle" class="label">GitHub Actions · job deploy</text>
+    <text x="1274" y="262" text-anchor="middle" class="small">kubectl apply + mise à jour des images</text>
+    <path d="M1260 280v18" class="flow" stroke="#159447" marker-end="url(#arrow-green)"/>
+    <rect x="1000" y="305" width="520" height="77" rx="12" fill="#f7fff5" stroke="#22a447" stroke-width="1.8"/>
+    <rect x="1020" y="324" width="35" height="29" rx="4" fill="#dcfce7" stroke="#159447" stroke-width="2"/>
+    <path d="M1026 331h23m-23 7h23m-23 7h23" stroke="#159447" stroke-width="2"/>
+    <text x="1275" y="337" text-anchor="middle" class="label">Runner self-hosted</text>
+    <text x="1275" y="357" text-anchor="middle" class="small">sur la machine qui exécute Minikube</text>
+  </g>
+
+  <!-- CI/CD arrows -->
+  <path d="M482 360 C515 360 520 248 562 248" class="flow" stroke="#159447" marker-end="url(#arrow-green)"/>
+  <text x="520" y="302" text-anchor="middle" class="arrow-label" transform="rotate(-67 520 302)">build + push</text>
+  <path d="M482 360 C525 385 532 340 562 340" class="flow" stroke="#159447" marker-end="url(#arrow-green)"/>
+  <path d="M482 360 C700 435 880 420 1000 247" class="flow" stroke="#159447" marker-end="url(#arrow-green)"/>
+  <text x="800" y="408" text-anchor="middle" class="arrow-label">workflow de déploiement</text>
+
+  <!-- Kubernetes cluster -->
+  <rect x="24" y="455" width="1120" height="570" rx="24" fill="#fbfdff" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="10 7"/>
+  <rect x="67" y="442" width="420" height="37" rx="11" fill="#7e22ce"/>
+  <text x="277" y="467" text-anchor="middle" font-size="17" font-weight="750" fill="#fff">☸  Cluster Kubernetes · Minikube</text>
+  <text x="1045" y="475" text-anchor="end" class="small" fill="#6b21a8">kubectl apply</text>
+
+  <!-- Image pull and deploy arrows into the cluster -->
+  <path d="M740 378 C740 427 710 434 710 460" class="flow" stroke="#2563eb" stroke-dasharray="7 6" marker-end="url(#arrow-blue)"/>
+  <path d="M850 378 C890 420 900 432 900 460" class="flow" stroke="#2563eb" stroke-dasharray="7 6" marker-end="url(#arrow-blue)"/>
+  <text x="805" y="448" text-anchor="middle" class="blue-label">Kubernetes récupère les images taguées</text>
+  <path d="M1250 382 C1250 425 1110 420 1095 458" class="flow" stroke="#159447" marker-end="url(#arrow-green)"/>
+
+  <!-- Namespace -->
+  <g filter="url(#shadow)">
+    <rect x="48" y="505" width="1074" height="430" rx="20" fill="#f3f8ff" stroke="#60a5fa" stroke-width="2"/>
+    <rect x="69" y="516" width="300" height="32" rx="9" fill="#dbeafe" stroke="#60a5fa"/>
+    <text x="219" y="538" text-anchor="middle" class="label">Namespace : crud-k8s</text>
+  </g>
+
+  <!-- Ingress resource -->
+  <g filter="url(#shadow)">
+    <rect x="400" y="558" width="360" height="61" rx="13" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+    <path d="M423 579h32v22h-32zM430 585h18m-18 6h18m-18 6h12" fill="none" stroke="#7e22ce" stroke-width="2"/>
+    <text x="590" y="585" text-anchor="middle" class="label">Ingress resource : crud-ingress</text>
+    <text x="590" y="603" text-anchor="middle" class="small">/ → frontend   ·   /api → backend</text>
+  </g>
+
+  <!-- Frontend zone -->
+  <g>
+    <rect x="67" y="644" width="318" height="217" rx="16" fill="url(#blue)" stroke="#3b82f6" stroke-width="2"/>
+    <rect x="87" y="657" width="278" height="43" rx="10" fill="#fff" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="226" y="675" text-anchor="middle" class="label">Service frontend</text>
+    <text x="226" y="691" text-anchor="middle" class="small">ClusterIP · port 80</text>
+    <rect x="87" y="715" width="278" height="128" rx="12" fill="#f8fbff" stroke="#60a5fa" stroke-width="1.5"/>
+    <path d="M101 729h22l8 8v15h-30z" fill="#3b82f6"/>
+    <text x="235" y="741" text-anchor="middle" class="label">Deployment Angular + NGINX</text>
+    <text x="235" y="758" text-anchor="middle" class="small">sert l’application web</text>
+    <rect x="106" y="779" width="105" height="45" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
+    <rect x="240" y="779" width="105" height="45" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
+    <path d="M118 792l8-5 8 5v10l-8 5-8-5zM252 792l8-5 8 5v10l-8 5-8-5z" fill="#2563eb"/>
+    <text x="171" y="806" text-anchor="middle" class="tiny">pod frontend</text>
+    <text x="305" y="806" text-anchor="middle" class="tiny">pod frontend</text>
+  </g>
+
+  <!-- Backend zone -->
+  <g>
+    <rect x="405" y="644" width="318" height="217" rx="16" fill="url(#green)" stroke="#22a447" stroke-width="2"/>
+    <rect x="425" y="657" width="278" height="43" rx="10" fill="#fff" stroke="#86d99a" stroke-width="1.5"/>
+    <text x="564" y="675" text-anchor="middle" class="label">Service backend</text>
+    <text x="564" y="691" text-anchor="middle" class="small">ClusterIP · port 8080</text>
+    <rect x="425" y="715" width="278" height="128" rx="12" fill="#f7fff5" stroke="#86d99a" stroke-width="1.5"/>
+    <path d="M439 729h22l8 8v15h-30z" fill="#16a34a"/>
+    <text x="573" y="741" text-anchor="middle" class="label">Deployment API Go</text>
+    <text x="573" y="758" text-anchor="middle" class="small">API CRUD · deux replicas</text>
+    <rect x="444" y="779" width="105" height="45" rx="9" fill="#dcfce7" stroke="#22a447"/>
+    <rect x="578" y="779" width="105" height="45" rx="9" fill="#dcfce7" stroke="#22a447"/>
+    <path d="M456 792l8-5 8 5v10l-8 5-8-5zM590 792l8-5 8 5v10l-8 5-8-5z" fill="#16a34a"/>
+    <text x="509" y="806" text-anchor="middle" class="tiny">pod backend</text>
+    <text x="643" y="806" text-anchor="middle" class="tiny">pod backend</text>
+  </g>
+
+  <!-- Database zone -->
+  <g>
+    <rect x="743" y="644" width="357" height="217" rx="16" fill="#fff1f2" stroke="#ef4444" stroke-width="2"/>
+    <rect x="763" y="657" width="317" height="43" rx="10" fill="#fff" stroke="#f87171" stroke-width="1.5"/>
+    <text x="921" y="675" text-anchor="middle" class="label">Service headless : mysql</text>
+    <text x="921" y="691" text-anchor="middle" class="small">port 3306 · DNS stable</text>
+    <rect x="763" y="715" width="317" height="80" rx="12" fill="#fffafa" stroke="#f87171" stroke-width="1.5"/>
+    <path d="M780 731h27v29h-27zM785 737h17m-17 6h17m-17 6h17" fill="#fecaca" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="935" y="743" text-anchor="middle" class="label">StatefulSet MySQL 8.4</text>
+    <text x="935" y="763" text-anchor="middle" class="small">1 pod · initialisé avec init.sql</text>
+    <rect x="763" y="809" width="145" height="39" rx="9" fill="#fce7f3" stroke="#db2777"/>
+    <text x="835" y="825" text-anchor="middle" class="label" font-size="11">PVC mysql-data</text>
+    <text x="835" y="840" text-anchor="middle" class="tiny">5 GiB persistants</text>
+    <rect x="922" y="809" width="158" height="39" rx="9" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="1001" y="825" text-anchor="middle" class="label" font-size="11">ConfigMap mysql-init</text>
+    <text x="1001" y="840" text-anchor="middle" class="tiny">database/init.sql</text>
+  </g>
+
+  <!-- Shared configuration -->
+  <rect x="68" y="875" width="655" height="41" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="395" y="901" text-anchor="middle" class="small">ConfigMap crud-config (DB_HOST / DB_NAME)  ·  Secret (identifiants MySQL)</text>
+
+  <!-- Request routing and database connections -->
+  <path d="M520 619 V632 H226 V655" class="flow" stroke="#2563eb" marker-end="url(#arrow-blue)"/>
+  <path d="M640 619 V632 H564 V655" class="flow" stroke="#2563eb" marker-end="url(#arrow-blue)"/>
+  <path d="M226 700 V712" class="flow" stroke="#2563eb" marker-end="url(#arrow-blue)"/>
+  <path d="M564 700 V712" class="flow" stroke="#159447" marker-end="url(#arrow-green)"/>
+  <path d="M921 700 V712" class="flow" stroke="#dc2626" marker-end="url(#arrow-orange)"/>
+  <path d="M683 801 C730 801 735 680 760 680" class="flow" stroke="#dc2626" marker-end="url(#arrow-orange)"/>
+  <text x="726" y="752" text-anchor="middle" class="blue-label" transform="rotate(-58 726 752)">SQL :3306</text>
+  <path d="M835 795 V806" class="flow" stroke="#db2777" marker-end="url(#arrow-orange)"/>
+  <path d="M1001 808 C1001 800 1068 800 1068 788" class="flow" stroke="#64748b" stroke-dasharray="5 4" marker-end="url(#arrow-blue)"/>
+  <path d="M200 875 V865 H564 V846" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <path d="M610 875 V866 H935 V798" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4"/>
+
+  <!-- Shared Minikube ingress controller -->
+  <g filter="url(#shadow)">
+    <rect x="310" y="962" width="570" height="50" rx="14" fill="url(#green)" stroke="#22a447" stroke-width="2"/>
+    <path d="M332 976l14-7 14 7v17l-14 8-14-8z" fill="#16a34a"/>
+    <text x="346" y="990" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">N</text>
+    <text x="610" y="983" text-anchor="middle" class="label">Contrôleur NGINX Ingress</text>
+    <text x="610" y="1000" text-anchor="middle" class="small">addon Minikube · reçoit le trafic web</text>
+  </g>
+  <path d="M880 987 C1000 950 1107 951 1107 905 V628 C1107 606 1085 589 763 589" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-purple)"/>
+  <text x="1032" y="645" text-anchor="middle" class="tiny" transform="rotate(-90 1032 645)">lit la règle Ingress</text>
+
+  <!-- Access panel -->
+  <g filter="url(#shadow)">
+    <rect x="1177" y="530" width="388" height="370" rx="20" fill="url(#orange)" stroke="#f97316" stroke-width="2"/>
+    <rect x="1177" y="530" width="388" height="55" rx="20" fill="#fed7aa"/>
+    <path d="M1177 565v20h388v-20" fill="#fed7aa"/>
+    <rect x="1324" y="543" width="38" height="27" rx="3" fill="none" stroke="#9a3412" stroke-width="2.5"/>
+    <path d="M1318 574h50m-31-4-2 5m13-5 2 5" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="1380" y="568" class="card-title">Accès à l’application</text>
+    <rect x="1202" y="605" width="338" height="87" rx="13" fill="#fffaf0" stroke="#fb923c" stroke-width="1.7"/>
+    <text x="1371" y="629" text-anchor="middle" class="label">Fichier /etc/hosts</text>
+    <text x="1371" y="653" text-anchor="middle" class="small">&lt;IP_MINIKUBE&gt;  crud.local</text>
+    <text x="1371" y="675" text-anchor="middle" class="tiny">associe le nom au cluster local</text>
+    <path d="M1371 694v24" class="flow" stroke="#f97316" marker-end="url(#arrow-orange)"/>
+    <rect x="1202" y="725" width="338" height="126" rx="13" fill="#fffaf0" stroke="#fb923c" stroke-width="1.7"/>
+    <circle cx="1242" cy="764" r="17" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <path d="M1225 764h34m-17-17c8 8 8 26 0 34m0-34c-8 8-8 26 0 34" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="1385" y="761" text-anchor="middle" class="label">Navigateur</text>
+    <rect x="1230" y="787" width="282" height="43" rx="10" fill="#dcfce7" stroke="#22a447" stroke-width="1.5"/>
+    <text x="1371" y="814" text-anchor="middle" class="label" fill="#166534">http://crud.local</text>
+  </g>
+  <path d="M1202 808 H1160 V987 H885" class="flow" stroke="#f97316" marker-end="url(#arrow-orange)"/>
+  <text x="1050" y="1007" text-anchor="middle" class="arrow-label" fill="#c2410c">requête HTTP</text>
+
+  <!-- Legend -->
+  <g transform="translate(45 1048)">
+    <circle cx="0" cy="0" r="6" fill="#3b82f6"/><text x="12" y="4" class="tiny">frontend</text>
+    <circle cx="95" cy="0" r="6" fill="#22a447"/><text x="107" y="4" class="tiny">backend</text>
+    <circle cx="190" cy="0" r="6" fill="#ef4444"/><text x="202" y="4" class="tiny">base de données</text>
+    <circle cx="330" cy="0" r="6" fill="#db2777"/><text x="342" y="4" class="tiny">stockage persistant</text>
+    <circle cx="500" cy="0" r="6" fill="#9333ea"/><text x="512" y="4" class="tiny">Kubernetes / Ingress</text>
+    <circle cx="670" cy="0" r="6" fill="#f97316"/><text x="682" y="4" class="tiny">accès navigateur</text>
+  </g>
+</svg>

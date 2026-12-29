@@ -1,6 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+# Ressources regroupees dans le namespace de l'application.
 resources:
   - namespace.yaml
   - configmap.yaml
@@ -14,3 +15,5 @@ resources:
   - database/service.yaml
   - ingress.yaml
 
+# Le ConfigMap mysql-init est cree depuis database/init.sql par le workflow
+# avant kubectl apply -k, afin de garder une seule copie du schema SQL.

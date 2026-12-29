@@ -2,6 +2,8 @@
 
 Application de gestion des contacts (ajout, liste, modification et suppression), avec MySQL persistant dans un `StatefulSet`.
 
+Voir [ARCHITECTURE.md](./ARCHITECTURE.md) pour le diagramme complet en couleurs et l'explication des composants.
+
 ## Prérequis
 
 - Docker
@@ -42,7 +44,7 @@ npm install
 npm start
 ```
 
-Depuis `frontend/`, `ng serve` (ou `npm start`) lance l’application. Ouvrir <http://localhost:4200>. Le proxy Angular transmet `/api` à l’API sur le port 8080.
+Depuis `frontend/`, `ng serve` (ou `npm start`) lance l’application. Ouvrir <http://localhost:4200>. Le proxy Angular transmet `/api` à l’API sur le port 8081.
 
 ## Déploiement Minikube
 

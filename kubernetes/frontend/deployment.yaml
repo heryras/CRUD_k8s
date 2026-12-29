@@ -1,12 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: crud-frontend
+  name: crud-frontend # Gere les replicas du frontend Angular/Nginx.
   namespace: crud-k8s
   labels:
     app: crud-frontend
 spec:
-  replicas: 2
+  replicas: 2 # Deux pods pour maintenir le frontend disponible.
   selector:
     matchLabels:
       app: crud-frontend
@@ -17,11 +17,11 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: crud-frontend:latest
+          image: crud-frontend:latest # Image remplacee par le workflow CI/CD.
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 80 # NGINX sert les fichiers Angular sur HTTP.
           resources:
             requests:
               cpu: 25m
@@ -31,13 +31,13 @@ spec:
               memory: 128Mi
           readinessProbe:
             httpGet:
-              path: /
+              path: / # Le pod recoit du trafic quand NGINX repond.
               port: http
             initialDelaySeconds: 3
             periodSeconds: 5
           livenessProbe:
             httpGet:
-              path: /
+              path: / # Kubernetes redemarre le conteneur s'il ne repond plus.
               port: http
             initialDelaySeconds: 10
             periodSeconds: 10

@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: mysql
+  name: mysql # Nom DNS utilise par l'API et le StatefulSet.
   namespace: crud-k8s
 spec:
-  clusterIP: None
+  clusterIP: None # Service headless necessaire au StatefulSet.
   selector:
-    app: mysql
+    app: mysql # Associe le DNS au pod MySQL.
   ports:
     - name: mysql
-      port: 3306
+      port: 3306 # Port MySQL accessible dans le namespace.
       targetPort: mysql

@@ -1,13 +1,13 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: mysql
+  name: mysql # Base MySQL a identite et stockage persistants.
   namespace: crud-k8s
   labels:
     app: mysql
 spec:
-  serviceName: mysql
-  replicas: 1
+  serviceName: mysql # Service headless qui fournit le DNS stable du pod.
+  replicas: 1 # Une seule instance MySQL partage son volume ReadWriteOnce.
   selector:
     matchLabels:
       app: mysql
@@ -17,10 +17,10 @@ spec:
         app: mysql
     spec:
       securityContext:
-        fsGroup: 999
+        fsGroup: 999 # Donne au processus MySQL l'acces au volume monte.
       containers:
         - name: mysql
-          image: mysql:8.4
+          image: mysql:8.4 # Image officielle MySQL.
           imagePullPolicy: IfNotPresent
           ports:
             - name: mysql
@@ -30,7 +30,7 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   name: crud-config
-                  key: DB_NAME
+                  key: DB_NAME # Cree la base au premier demarrage du volume.
             - name: MYSQL_USER
               valueFrom:
                 secretKeyRef:
@@ -48,9 +48,9 @@ spec:
                   key: MYSQL_ROOT_PASSWORD
           volumeMounts:
             - name: mysql-storage
-              mountPath: /var/lib/mysql
+              mountPath: /var/lib/mysql # Emplacement des donnees persistantes.
             - name: init-sql
-              mountPath: /docker-entrypoint-initdb.d
+              mountPath: /docker-entrypoint-initdb.d # Scripts executes a l'initialisation.
               readOnly: true
           resources:
             requests:
@@ -66,7 +66,7 @@ spec:
                 - -c
                 - mysqladmin ping -h 127.0.0.1 --silent
             periodSeconds: 10
-            failureThreshold: 30
+            failureThreshold: 30 # Laisse MySQL initialiser avant le livenessProbe.
           readinessProbe:
             exec:
               command:
@@ -84,7 +84,7 @@ spec:
       volumes:
         - name: mysql-storage
           persistentVolumeClaim:
-            claimName: mysql-data
+            claimName: mysql-data # PVC conserve apres le redemarrage du pod.
         - name: init-sql
           configMap:
-            name: mysql-init
+            name: mysql-init # Cree par le workflow a partir de database/init.sql.
