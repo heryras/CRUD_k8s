@@ -1,0 +1,74 @@
+<main class="page">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Contacts, accueil">
+      <span class="brand-mark">C</span>
+      <span>carnet<span class="brand-light">.</span></span>
+    </a>
+    <span class="topbar-label">Gestion des contacts</span>
+  </header>
+
+  <section class="intro">
+    <p class="eyebrow">ESPACE PERSONNEL</p>
+    <h1>Vos contacts,<br><span>bien organisés.</span></h1>
+    <p class="intro-copy">Retrouvez et gérez toutes vos personnes importantes au même endroit.</p>
+  </section>
+
+  <section class="workspace" aria-label="Gestion des contacts">
+    <div class="list-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">RÉPERTOIRE</p>
+          <h2>Mes contacts <span class="count">{{ contacts.length }}</span></h2>
+        </div>
+        <button class="secondary-button refresh-button" type="button" (click)="loadContacts()" [disabled]="loading">
+          Actualiser
+        </button>
+      </div>
+
+      <p *ngIf="error" class="message error-message" role="alert">{{ error }}</p>
+      <p *ngIf="loading" class="empty-state">Chargement des contacts…</p>
+      <p *ngIf="!loading && contacts.length === 0" class="empty-state">
+        Aucun contact pour le moment. Ajoutez-en un avec le formulaire.
+      </p>
+
+      <div *ngIf="!loading && contacts.length > 0" class="contact-list">
+        <article class="contact-row" *ngFor="let contact of contacts">
+          <div class="avatar" aria-hidden="true">{{ contact.name.charAt(0).toUpperCase() }}</div>
+          <div class="contact-info">
+            <h3>{{ contact.name }}</h3>
+            <a [href]="'mailto:' + contact.email">{{ contact.email }}</a>
+            <p>{{ contact.phone || 'Aucun téléphone' }}</p>
+          </div>
+          <div class="row-actions">
+            <button class="icon-button" type="button" (click)="edit(contact)" [attr.aria-label]="'Modifier ' + contact.name">Modifier</button>
+            <button class="icon-button delete-button" type="button" (click)="remove(contact)" [attr.aria-label]="'Supprimer ' + contact.name">Supprimer</button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <aside class="form-panel">
+      <p class="eyebrow">{{ editingId === null ? 'NOUVELLE FICHE' : 'MODIFICATION' }}</p>
+      <h2>{{ editingId === null ? 'Ajouter un contact' : 'Modifier le contact' }}</h2>
+      <p class="form-copy">Les champs nom et e-mail sont obligatoires.</p>
+
+      <form (ngSubmit)="save()" #contactForm="ngForm">
+        <label for="name">Nom complet</label>
+        <input id="name" name="name" [(ngModel)]="form.name" required maxlength="120" placeholder="Ex. Camille Martin">
+
+        <label for="email">Adresse e-mail</label>
+        <input id="email" name="email" [(ngModel)]="form.email" required maxlength="254" type="email" placeholder="camille@exemple.fr">
+
+        <label for="phone">Téléphone <span class="optional">(facultatif)</span></label>
+        <input id="phone" name="phone" [(ngModel)]="form.phone" maxlength="40" type="tel" placeholder="+33 6 12 34 56 78">
+
+        <button class="primary-button" type="submit" [disabled]="contactForm.invalid || saving">
+          {{ saving ? 'Enregistrement…' : (editingId === null ? 'Ajouter le contact' : 'Enregistrer les modifications') }}
+        </button>
+        <button *ngIf="editingId !== null" class="cancel-button" type="button" (click)="cancelEdit()">Annuler</button>
+      </form>
+    </aside>
+  </section>
+
+  <footer>Un carnet simple, pour garder le lien.</footer>
+</main>
